@@ -8,7 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Caveat:wght@500;700&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f8e4e8,#24121c);--ink:light-dark(#3b0d22,#fde8ee);--soft:light-dark(#fff4f6,#3d2033);--acc:light-dark(#c2255c,#ff7aa6);--key:light-dark(#ffffff,#3a1830)}
+:root{--bg:#f8e4e8;--ink:#3b0d22;--soft:#fff4f6;--acc:#c2255c;--key:#fff}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#f8e4e8,#24121c);--ink:light-dark(#3b0d22,#fde8ee);--soft:light-dark(#fff4f6,#3d2033);--acc:light-dark(#c2255c,#ff7aa6);--key:light-dark(#ffffff,#3a1830)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:radial-gradient(circle at 35% 40%,var(--soft),var(--bg) 65%);background-color:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
@@ -19,7 +20,7 @@ h1{font:400 clamp(32px,4.6vw,48px)/1.05 "DM Serif Display",Georgia,serif;margin:
 <body>
 <style>
 main{max-width:1120px;margin:0 auto;padding:16px 16px 36px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:center;min-height:100vh}
-@media(max-width:780px){main{grid-template-columns:minmax(0,1fr);gap:8px}}
+@media(max-width:780px){main{grid-template-columns:minmax(0,1fr);gap:4px;min-height:0;padding-top:8px}#scene{max-width:min(420px,calc(46vh*600/780))}.pad{grid-template-columns:repeat(3,64px);gap:12px}.pad button{height:64px}.dots{margin:12px 0}}
 #scene{display:block;width:100%;max-width:min(560px,calc(80vh*600/780));aspect-ratio:600/780;margin:0 auto;cursor:pointer;touch-action:manipulation}
 .panel{text-align:center;max-width:420px;margin:0 auto;width:100%}
 .panel[hidden]{display:none}
@@ -37,10 +38,7 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 36px;display:grid;grid-tem
 #status{min-height:1.6em;margin-top:14px;font-weight:600;color:var(--acc)}
 .card{background:#fffaf7;color:#4a1630;border-radius:6px;padding:22px 22px 18px;box-shadow:0 14px 40px #6a1d3a33;transform:rotate(-1.5deg);font-family:Caveat,cursive;text-align:left;margin-top:16px;animation:in .9s ease}
 @keyframes in{from{opacity:0;transform:translateY(20px) rotate(-1.5deg)}}
-.card .line{display:flex;gap:8px;align-items:baseline;font-size:24px}
-.card .val{font:500 26px/1.25 Caveat,cursive;border-bottom:1px dashed #c98aa3;flex:1;padding:2px 4px}
-.card .msg{font:500 26px/32px Caveat,cursive;background:repeating-linear-gradient(transparent 0 31px,#efc7d4 31px 32px);min-height:130px;margin:6px 0;padding:0 4px}
-.card .from .val{flex:0 1 180px}
+.card label{display:flex;gap:8px;align-items:baseline;font-size:24px}
 .card input,.card textarea{font:500 26px/1.25 Caveat,cursive;color:inherit;background:transparent;border:0;border-bottom:1px dashed #c98aa3;width:100%;padding:2px 4px;resize:none}
 .card textarea{border:0;background:repeating-linear-gradient(transparent 0 31px,#efc7d4 31px 32px);line-height:32px;height:130px;margin:6px 0}
 .card input:focus,.card textarea:focus{outline:2px solid #c2255c;outline-offset:2px;border-radius:3px}
@@ -53,19 +51,19 @@ main{max-width:1120px;margin:0 auto;padding:16px 16px 36px;display:grid;grid-tem
 
 <section class="panel" id="lock" aria-label="Unlock the bouquet">
 <h1>Something is waiting for you</h1>
-<p>Enter my PIN. Every right number adds a flower to your bouquet.</p>
+<p>Enter the secret code. Every right number adds a flower to your bouquet.</p>
 <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="pad" id="pad"></div>
 <div id="status" role="status"></div>
 </section>
 
 <section class="panel" id="gift" hidden>
-<h1>A bouquet for you, Maryouma</h1>
+<h1>A bouquet for you</h1>
 <p>Tap a flower to shake loose a few petals.</p>
 <div class="card">
-<div class="line">To <span class="val">my favourite person</span></div>
-<div class="msg">Just because you deserve flowers today — and every day. Thinking of you.</div>
-<div class="line from">With love, <span class="val">me</span></div>
+<label>To <input id="to" value="my favourite person" aria-label="To"></label>
+<textarea id="msg" aria-label="Message">Just because you deserve flowers today — and every day. Thinking of you.</textarea>
+<label class="from">With love, <input id="from" value="me" aria-label="From"></label>
 </div>
 <button class="again" id="relock">Lock it again</button>
 </section>
@@ -171,7 +169,7 @@ function bow(c){
   c.beginPath();c.moveTo(-8,-2);c.bezierCurveTo(-30,-32,-68,-30,-64,-8);c.bezierCurveTo(-58,6,-30,6,-8,-2);c.fillStyle='rgba(80,0,20,.3)';c.fill();
   c.beginPath();c.moveTo(-14,-14);c.bezierCurveTo(-34,-38,-62,-36,-70,-20);c.strokeStyle='rgba(255,220,230,.55)';c.lineWidth=2;c.stroke();
   c.restore()}
- const k=c.createLinearGradient(0,-12,0,12);k.addColorStop(0,'#ff8fb0');k.addColorStop(1,'#a3123f');c.fillStyle=k;shade(c,30,.4);c.beginPath();c.roundRect(-13,-12,26,25,9);c.fill();flat(c);
+ const k=c.createLinearGradient(0,-12,0,12);k.addColorStop(0,'#ff8fb0');k.addColorStop(1,'#a3123f');c.fillStyle=k;shade(c,30,.4);c.beginPath();c.moveTo(-4,-12);c.arcTo(13,-12,13,13,9);c.arcTo(13,13,-13,13,9);c.arcTo(-13,13,-13,-12,9);c.arcTo(-13,-12,13,-12,9);c.closePath();c.fill();flat(c);
  c.restore();
 }
 const back=layer(c=>{
@@ -229,7 +227,7 @@ function look(f,now){
  rot+=Math.sin((now-f.wt)/55)*.18*Math.exp(-(now-f.wt)/280);return{s,a,drop,rot}
 }
 function spawn(x,y,cols,n){for(let i=0;i<n;i++)parts.push({x,y,vx:rnd(-45,45),vy:rnd(-70,0),r:rnd(0,6),vr:rnd(-4,4),c:cols[i%cols.length],t:0,L:rnd(2.4,3.6)})}
-function size(){const d=devicePixelRatio||1;cv.width=Math.round(cv.clientWidth*d);cv.height=Math.round(cv.clientWidth*H/W*d)}
+function size(){const d=Math.min(devicePixelRatio||1,2.5);cv.style.height=cv.clientWidth*H/W+'px';cv.width=Math.round(cv.clientWidth*d);cv.height=Math.round(cv.clientWidth*H/W*d)}
 const ro=new ResizeObserver(size);ro.observe(cv);
 
 function frame(now){
